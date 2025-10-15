@@ -1,0 +1,137 @@
+# Model configuration for different AI architectures
+model:
+  default:
+    name: "gpt2"
+    max_length: 512
+    temperature: 0.7
+    device: "auto"
+  
+  custom_transformer:
+    name: "MultiScaleTransformer"
+    d_model: 768
+    num_heads: 12
+    num_layers: 6
+    use_relative_pos: true
+    max_relative_position: 128
+  
+  expert_mixture:
+    name: "ExpertMixtureTransformer" 
+    d_model: 768
+    num_experts: 8
+    expert_capacity: 64
+    routing_strategy: "top_k"
+
+# RAG system configuration
+rag:
+  retriever_type: "hybrid"  # "vector" or "hybrid"
+  vector_db: "chroma"       # "chroma" or "faiss"
+  embedding_model: "all-MiniLM-L6-v2"
+  chunk_size: 512
+  chunk_overlap: 50
+  top_k: 5
+  hybrid_alpha: 0.7  # Weight for vector vs keyword search
+
+# Training configuration
+training:
+  # LoRA settings
+  lora:
+    r: 16
+    alpha: 32
+    dropout: 0.1
+    target_modules: ["q_proj", "v_proj", "k_proj", "o_proj"]
+  
+  # General training settings
+  learning_rate: 5e-5
+  batch_size: 16
+  gradient_accumulation_steps: 4
+  num_epochs: 3
+  warmup_steps: 100
+  save_steps: 500
+  eval_steps: 100
+  max_grad_norm: 1.0
+  
+  # Curriculum learning
+  curriculum:
+    enabled: true
+    stages:
+      - name: "easy"
+        duration_epochs: 1
+        criteria: "sequence_length < 256"
+      - name: "medium" 
+        duration_epochs: 1
+        criteria: "sequence_length < 512"
+      - name: "hard"
+        duration_epochs: 1
+        criteria: "sequence_length >= 512"
+
+# API configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  reload: true
+  cors_enabled: true
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 60
+
+# Agents configuration
+agents:
+  memory:
+    episodic_capacity: 1000
+    semantic_capacity: 500
+    working_memory_size: 50
+  
+  tools:
+    web_search: true
+    code_execution: true
+    file_operations: true
+  
+  reasoning:
+    max_planning_steps: 10
+    reflection_enabled: true
+
+# Evaluation configuration
+evaluation:
+  benchmarks:
+    - "hellaswag"
+    - "arc_challenge" 
+    - "mmlu"
+    - "truthfulqa"
+  
+  metrics:
+    - "perplexity"
+    - "bleu"
+    - "rouge"
+    - "bertscore"
+  
+  custom_evaluations:
+    rag_accuracy: true
+    reasoning_steps: true
+    tool_usage: true
+
+# Logging and monitoring
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  
+monitoring:
+  wandb:
+    enabled: true
+    project: "advanced-gen-ai"
+  
+  mlflow:
+    enabled: true
+    experiment_name: "gen-ai-experiments"
+  
+  tensorboard:
+    enabled: true
+    log_dir: "runs"
+
+# Paths
+paths:
+  data_dir: "./data"
+  models_dir: "./models"
+  checkpoints_dir: "./checkpoints"
+  outputs_dir: "./outputs"
+  cache_dir: "./.cache"

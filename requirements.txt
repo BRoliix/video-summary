@@ -1,0 +1,27 @@
+# AI Video Generator - Railway Deployment Requirements
+
+# Core web framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# Video processing
+moviepy==1.0.3
+imageio==2.33.1
+imageio-ffmpeg==0.4.9
+
+# Additional dependencies for video generation
+Pillow==10.1.0  
+numpy==1.24.3
+requests==2.31.0
+
+# Development and deployment
+python-multipart==0.0.6
+aiofiles==23.2.1
+
+# Audio processing (optional for TTS)
+pydub==0.25.1
+gtts==2.4.0
+
+# System utilities
+python-dotenv==1.0.0

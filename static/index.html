@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Generator - Railway Deployment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .panel {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .panel h2 {
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+        }
+        
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .status.success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .status.info {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .video-list {
+            display: grid;
+            gap: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .video-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .video-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .video-meta {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .video-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+            width: auto;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .api-info {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .endpoints {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .endpoint {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .method {
+            color: #4ade80;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 AI Video Generator</h1>
+            <p>Create Professional MP4 Videos with AI • Deployed on Railway</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="panel">
+                <h2>🎥 Generate New Video</h2>
+                <form id="videoForm">
+                    <div class="form-group">
+                        <label for="topic">Video Topic</label>
+                        <input type="text" id="topic" placeholder="e.g., Advanced AI Architectures" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="template">Template</label>
+                        <select id="template" required>
+                            <option value="technical_explanation">Technical Deep Dive</option>
+                            <option value="business_presentation">Business Impact</option>
+                            <option value="tutorial_walkthrough">Step-by-Step Tutorial</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="generateBtn">
+                        🚀 Generate MP4 Video
+                    </button>
+                </form>
+                
+                <div id="generateStatus" class="status"></div>
+            </div>
+            
+            <div class="panel">
+                <h2>📹 Generated Videos</h2>
+                <div id="videoList" class="video-list">
+                    <p>Loading videos...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="api-info">
+            <h2>🚀 Railway Deployment - API Endpoints</h2>
+            <p>This AI Video Generator is deployed on Railway with the following REST API:</p>
+            
+            <div class="endpoints">
+                <div class="endpoint">
+                    <span class="method">POST</span> /api/generate<br>
+                    Generate new video
+                </div>
+                <div class="endpoint">
+                    <span class="method">GET</span> /api/videos<br>
+                    List all videos
+                </div>
+                <div class="endpoint">
+                    <span class="method">GET</span> /api/videos/{id}<br>
+                    Get video details
+                </div>
+                <div class="endpoint">
+                    <span class="method">GET</span> /api/download/{id}<br>
+                    Download MP4 file
+                </div>
+                <div class="endpoint">
+                    <span class="method">GET</span> /health<br>
+                    Health check
+                </div>
+                <div class="endpoint">
+                    <span class="method">GET</span> /docs<br>
+                    API documentation
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '';  // Same domain for Railway deployment
+        
+        // Load videos on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadVideos();
+            
+            // Refresh videos every 5 seconds
+            setInterval(loadVideos, 5000);
+        });
+        
+        // Handle video generation form
+        document.getElementById('videoForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const topic = document.getElementById('topic').value;
+            const template = document.getElementById('template').value;
+            const generateBtn = document.getElementById('generateBtn');
+            const status = document.getElementById('generateStatus');
+            
+            // Disable form
+            generateBtn.disabled = true;
+            generateBtn.textContent = 'Generating...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        topic: topic,
+                        template: template
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showStatus('success', `Video generation started! ID: ${result.video_id}`);
+                    document.getElementById('videoForm').reset();
+                    loadVideos(); // Refresh video list
+                } else {
+                    showStatus('error', `Error: ${result.detail || 'Unknown error'}`);
+                }
+            } catch (error) {
+                showStatus('error', `Network error: ${error.message}`);
+            }
+            
+            // Re-enable form
+            generateBtn.disabled = false;
+            generateBtn.textContent = '🚀 Generate MP4 Video';
+        });
+        
+        async function loadVideos() {
+            try {
+                const response = await fetch(`${API_BASE}/api/videos`);
+                const data = await response.json();
+                
+                displayVideos(data.videos);
+            } catch (error) {
+                console.error('Failed to load videos:', error);
+                document.getElementById('videoList').innerHTML = '<p>Failed to load videos</p>';
+            }
+        }
+        
+        function displayVideos(videos) {
+            const videoList = document.getElementById('videoList');
+            
+            if (videos.length === 0) {
+                videoList.innerHTML = '<p>No videos generated yet</p>';
+                return;
+            }
+            
+            videoList.innerHTML = videos.map(video => `
+                <div class="video-item">
+                    <div class="video-title">${video.topic}</div>
+                    <div class="video-meta">Template: ${video.template}</div>
+                    <div class="video-meta">Status: ${video.status}</div>
+                    <div class="video-meta">Created: ${new Date(video.created_at).toLocaleDateString()}</div>
+                    
+                    ${video.status === 'generating' || video.status === 'processing' ? `
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${getProgress(video.status)}%"></div>
+                        </div>
+                    ` : ''}
+                    
+                    ${video.status === 'completed' ? `
+                        <div class="video-actions">
+                            ${video.mp4_url ? `
+                                <a href="${video.mp4_url}" target="_blank" class="btn btn-small">🎥 View MP4</a>
+                            ` : ''}
+                            ${video.download_url ? `
+                                <a href="${video.download_url}" download class="btn btn-small">📥 Download</a>
+                            ` : ''}
+                            ${video.presentation_url ? `
+                                <a href="${video.presentation_url}" target="_blank" class="btn btn-small">📊 Presentation</a>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+        
+        function getProgress(status) {
+            switch(status) {
+                case 'generating': return 25;
+                case 'processing': return 75;
+                case 'completed': return 100;
+                default: return 0;
+            }
+        }
+        
+        function showStatus(type, message) {
+            const status = document.getElementById('generateStatus');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            status.style.display = 'block';
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

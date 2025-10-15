@@ -1,0 +1,16 @@
+{
+  "name": "AI Video Generator",
+  "description": "Advanced AI system that generates professional MP4 videos with voice explanations",
+  "version": "1.0.0",
+  "buildCommand": "pip install -r requirements.txt",
+  "startCommand": "uvicorn src.api.railway_api:app --host 0.0.0.0 --port $PORT",
+  "env": {
+    "PYTHON_VERSION": "3.11",
+    "NODE_VERSION": "18"
+  },
+  "services": {
+    "web": {
+      "healthcheckPath": "/health"
+    }
+  }
+}
